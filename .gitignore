@@ -1,0 +1,10 @@
+bin/
+dist/
+*.log
+*.out
+*.snap
+*.aof
+.idea/
+.vscode/
+vendor/
+coverage.out
