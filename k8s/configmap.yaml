@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dragonglass-config
+data:
+  config.yaml: |
+    # Dragonglass Redis config
+    node:
+      role: ${ROLE:-leader}               # leader|follower
+      id: ${HOSTNAME:-node-1}
+    tcp:
+      addr: 0.0.0.0:6380
+    http:
+      addr: 0.0.0.0:9102
+    data_dir: /data
+    aof:
+      enabled: true
+      fsync_ms: 1000
+      rewrite_min_mb: 64
+      rewrite_growth_ratio: 1.5
+    snapshot:
+      enabled: true
+      every_seconds: 60
+    replication:
+      follow: ${FOLLOW:-}
+    limits:
+      max_clients: 100000
+      tcp_backlog: 2048
+    safety:
+      allow_flushall: false
+    logging:
+      level: info

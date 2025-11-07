@@ -1,0 +1,46 @@
+version: '3.8'
+services:
+  leader:
+    build: .
+    command: ["/app/server", "-config", "/app/config.yaml"]
+    environment:
+      ROLE: leader
+    ports:
+      - "6380:6380"
+      - "9102:9102"
+    volumes:
+      - leader-data:/data
+  follower1:
+    build: .
+    command: ["/app/server", "-config", "/app/config.yaml"]
+    environment:
+      ROLE: follower
+      FOLLOW: leader:6380
+    depends_on: [leader]
+    ports:
+      - "6381:6380"
+      - "9103:9102"
+    volumes:
+      - follower1-data:/data
+  follower2:
+    build: .
+    command: ["/app/server", "-config", "/app/config.yaml"]
+    environment:
+      ROLE: follower
+      FOLLOW: leader:6380
+    depends_on: [leader]
+    ports:
+      - "6382:6380"
+      - "9104:9102"
+    volumes:
+      - follower2-data:/data
+  proxy:
+    build: .
+    command: ["/app/proxy", "-backends", "leader:6380,follower1:6380,follower2:6380"]
+    depends_on: [leader, follower1, follower2]
+    ports:
+      - "6379:6379"
+volumes:
+  leader-data: {}
+  follower1-data: {}
+  follower2-data: {}
